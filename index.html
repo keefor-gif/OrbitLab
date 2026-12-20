@@ -1,0 +1,845 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <meta name="theme-color" content="#070d1d" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="OrbitLab" />
+  <title>OrbitLab — Interactive 3D Solar System, Star Map &amp; Scientific Atlas</title>
+  <meta name="description" content="Explore our Solar System and 9 nearby star systems in real-time 3D — 69 worlds, 26 Space Missions (+ SpaceX), 2K NASA textures, 3D Gravity Wells &amp; Habitable Zones. Free for Windows, Mac, Android &amp; iPhone." />
+  <meta property="og:title" content="OrbitLab — Interactive 3D Universe &amp; Scientific Atlas" />
+  <meta property="og:description" content="Explore 10 real star systems, 69 modeled worlds, 26 Space Missions &amp; 2K NASA textures in real-time 3D. Launch live or download free for Windows, Mac, Android &amp; iPhone." />
+  <meta property="og:type" content="website" />
+  <meta property="og:image" content="assets/site-solar.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <link rel="icon" href="favicon.ico" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/apple-touch-icon.png" />
+  <link rel="apple-touch-startup-image" href="assets/icon-512.png" />
+  <link rel="manifest" href="manifest.json" />
+  <script>
+    // If launched from an installed iPhone, Android, or Desktop Home-Screen icon, open OrbitLab 3D immediately!
+    if (window.navigator.standalone === true ||
+        (window.matchMedia && window.matchMedia('(display-mode: standalone)').matches)) {
+      window.location.replace('app.html?mode=standalone');
+    }
+  </script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+    body {
+      min-height: 100vh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI Variable Display", "Segoe UI", Roboto, Inter, sans-serif;
+      background:
+        radial-gradient(ellipse 80% 45% at 50% -5%, rgba(36, 98, 210, 0.28), transparent 65%),
+        radial-gradient(ellipse 55% 40% at 88% 18%, rgba(250, 100, 8, 0.14), transparent 60%),
+        linear-gradient(180deg, #060b18 0%, #040813 55%, #02050d 100%);
+      color: #eef5ff;
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    a { color: inherit; }
+
+    /* Sticky Glass Navigation */
+    .nav {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      padding: calc(10px + env(safe-area-inset-top, 0px)) 20px 10px;
+      background: rgba(6, 11, 24, 0.80);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border-bottom: 1px solid rgba(154, 196, 255, 0.14);
+    }
+    .nav-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+    }
+    .nav-brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 17px;
+      letter-spacing: -0.01em;
+    }
+    .nav-brand img {
+      height: 34px;
+      width: auto;
+      display: block;
+    }
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: #b4c9e8;
+    }
+    .nav-links a {
+      text-decoration: none;
+      transition: color 0.15s ease;
+    }
+    .nav-links a:hover { color: #ffffff; }
+    .nav-launch {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #fa6408, #e04d00);
+      border: 1px solid rgba(255, 184, 128, 0.55);
+      color: #ffffff !important;
+      font-weight: 750;
+      font-size: 13px;
+      box-shadow: 0 6px 20px rgba(250, 100, 8, 0.30);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .nav-launch:hover { filter: brightness(1.08); }
+
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 0 20px;
+    }
+
+    /* Hero */
+    .hero {
+      text-align: center;
+      padding: 50px 0 36px;
+    }
+    .hero-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #8ee8b8;
+      background: rgba(52, 211, 153, 0.11);
+      border: 1px solid rgba(52, 211, 153, 0.32);
+      margin-bottom: 18px;
+    }
+    .hero h1 {
+      font-size: clamp(32px, 5vw, 54px);
+      font-weight: 850;
+      letter-spacing: -0.03em;
+      line-height: 1.08;
+      max-width: 820px;
+      margin: 0 auto 16px;
+      background: linear-gradient(180deg, #ffffff 0%, #c8ddff 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+    .hero-sub {
+      font-size: clamp(15px, 2vw, 17.5px);
+      color: #a9c1e3;
+      max-width: 680px;
+      margin: 0 auto 26px;
+    }
+    .hero-ctas {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 13px;
+      margin-bottom: 16px;
+    }
+    .cta {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-width: 245px;
+      padding: 15px 24px;
+      border-radius: 16px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 15.5px;
+      cursor: pointer;
+      transition: transform 0.16s ease, box-shadow 0.16s ease, filter 0.16s ease;
+    }
+    .cta:hover { transform: translateY(-2px); filter: brightness(1.06); }
+    .cta small { font-size: 12px; font-weight: 500; opacity: 0.90; margin-top: 2px; }
+    .cta-primary {
+      background: linear-gradient(135deg, #fa6408, #df4c00);
+      border: 1px solid rgba(255, 186, 130, 0.62);
+      color: #ffffff;
+      box-shadow: 0 12px 32px rgba(250, 100, 8, 0.36);
+    }
+    .cta-secondary {
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      border: 1px solid rgba(165, 198, 255, 0.55);
+      color: #ffffff;
+      box-shadow: 0 12px 30px rgba(48, 104, 245, 0.30);
+    }
+    .hero-meta {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px 18px;
+      font-size: 12.5px;
+      color: #8ba5ca;
+      margin-bottom: 30px;
+    }
+
+    /* Auto-highlighted iPhone 3-Tap Guide on iOS */
+    .ios-spotlight {
+      display: none;
+      max-width: 760px;
+      margin: 0 auto 28px;
+      padding: 18px;
+      border-radius: 20px;
+      text-align: left;
+      background: linear-gradient(135deg, rgba(28, 54, 104, 0.78), rgba(13, 25, 50, 0.92));
+      border: 1px solid rgba(114, 198, 255, 0.45);
+      box-shadow: 0 16px 42px rgba(15, 62, 150, 0.32);
+    }
+    body.platform-ios .ios-spotlight,
+    .ios-spotlight.open { display: block; }
+    .ios-head {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      margin-bottom: 12px;
+    }
+    .ios-head img {
+      width: 52px;
+      height: 52px;
+      border-radius: 13px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      flex-shrink: 0;
+    }
+    .ios-head h2 { font-size: 17px; font-weight: 800; }
+    .ios-head p { font-size: 12.5px; color: #a7c5ee; }
+    .ios-inapp-warn {
+      display: none;
+      margin-bottom: 12px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(250, 146, 20, 0.16);
+      border: 1px solid rgba(255, 180, 74, 0.44);
+      color: #ffe2b8;
+      font-size: 12.5px;
+    }
+    body.ios-inapp .ios-inapp-warn { display: block; }
+    .ios-steps-row {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 10px;
+    }
+    .ios-step-card {
+      padding: 11px 12px;
+      border-radius: 13px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(154, 196, 255, 0.22);
+      font-size: 12.5px;
+      color: #e8f2ff;
+    }
+    .ios-step-num {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 21px;
+      height: 21px;
+      border-radius: 999px;
+      background: #fa6408;
+      color: #ffffff;
+      font-weight: 800;
+      font-size: 11.5px;
+      margin-right: 6px;
+    }
+    .share-svg { display: inline-flex; vertical-align: -2px; color: #6bc8ff; }
+
+    /* Interactive Screenshot Showcase */
+    .showcase {
+      max-width: 980px;
+      margin: 0 auto 58px;
+    }
+    .showcase-tabs {
+      display: inline-flex;
+      gap: 6px;
+      padding: 5px;
+      border-radius: 999px;
+      background: rgba(14, 24, 46, 0.85);
+      border: 1px solid rgba(154, 196, 255, 0.20);
+      margin-bottom: 14px;
+    }
+    .stab {
+      padding: 7px 16px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: #a9c1e3;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.16s ease;
+    }
+    .stab.active {
+      background: linear-gradient(135deg, #4f46e5, #2563eb);
+      color: #ffffff;
+      box-shadow: 0 4px 14px rgba(56, 114, 255, 0.35);
+    }
+    .showcase-frame {
+      position: relative;
+      display: block;
+      border-radius: 22px;
+      overflow: hidden;
+      border: 1px solid rgba(154, 196, 255, 0.28);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.72), 0 0 60px rgba(45, 112, 235, 0.16);
+      text-decoration: none;
+    }
+    .showcase-frame img {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .showcase-pill {
+      position: absolute;
+      right: 16px;
+      bottom: 16px;
+      padding: 9px 16px;
+      border-radius: 999px;
+      background: rgba(8, 15, 30, 0.86);
+      border: 1px solid rgba(250, 100, 8, 0.65);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 750;
+      backdrop-filter: blur(10px);
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.55);
+    }
+
+    /* Sections */
+    .section {
+      padding: 36px 0 54px;
+    }
+    .sec-head {
+      text-align: center;
+      margin-bottom: 28px;
+    }
+    .sec-kicker {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.14em;
+      color: #6bc8ff;
+      margin-bottom: 6px;
+    }
+    .sec-head h2 {
+      font-size: clamp(24px, 3.4vw, 34px);
+      font-weight: 850;
+      letter-spacing: -0.02em;
+      margin-bottom: 8px;
+    }
+    .sec-head p {
+      font-size: 14.5px;
+      color: #9bb4d8;
+      max-width: 620px;
+      margin: 0 auto;
+    }
+
+    /* 6-Card Feature Grid */
+    .feat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .feat {
+      padding: 20px;
+      border-radius: 18px;
+      background: rgba(12, 21, 40, 0.78);
+      border: 1px solid rgba(154, 196, 255, 0.15);
+    }
+    .feat-ico {
+      width: 38px;
+      height: 38px;
+      border-radius: 11px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 18px;
+      margin-bottom: 12px;
+      background: rgba(79, 195, 255, 0.12);
+      border: 1px solid rgba(79, 195, 255, 0.28);
+      color: #79d2ff;
+    }
+    .feat h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .feat p { font-size: 13.5px; color: #a7bedf; line-height: 1.5; }
+
+    /* 4-Platform Download Grid */
+    .dl-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+    .dl-card {
+      display: flex;
+      flex-direction: column;
+      padding: 22px;
+      border-radius: 20px;
+      background: rgba(11, 20, 38, 0.86);
+      border: 1px solid rgba(154, 196, 255, 0.18);
+      transition: border-color 0.16s ease, box-shadow 0.16s ease;
+    }
+    .dl-card.recommended {
+      border-color: rgba(250, 100, 8, 0.65);
+      box-shadow: 0 14px 40px rgba(250, 100, 8, 0.16);
+    }
+    .dl-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .dl-title {
+      font-size: 18px;
+      font-weight: 850;
+      display: flex;
+      align-items: center;
+      gap: 9px;
+    }
+    .dl-tag {
+      font-size: 11px;
+      font-weight: 750;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: rgba(79, 195, 255, 0.14);
+      border: 1px solid rgba(79, 195, 255, 0.28);
+      color: #8dd6ff;
+      white-space: nowrap;
+    }
+    .dl-card.recommended .dl-tag {
+      background: rgba(250, 100, 8, 0.22);
+      border-color: rgba(255, 166, 102, 0.52);
+      color: #ffd3b3;
+    }
+    .dl-desc {
+      font-size: 13.5px;
+      color: #a6bee0;
+      margin-bottom: 14px;
+    }
+    .dl-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      width: 100%;
+      padding: 13px 16px;
+      border-radius: 13px;
+      text-decoration: none;
+      font-weight: 800;
+      font-size: 14px;
+      color: #ffffff;
+      background: linear-gradient(135deg, #2b6be6, #1d4ed8);
+      border: 1px solid rgba(154, 196, 255, 0.45);
+      margin-bottom: 14px;
+      cursor: pointer;
+      font-family: inherit;
+      transition: transform 0.14s ease, filter 0.14s ease;
+    }
+    .dl-btn:hover { transform: translateY(-1px); filter: brightness(1.08); }
+    .dl-card.recommended .dl-btn {
+      background: linear-gradient(135deg, #fa6408, #df4c00);
+      border-color: rgba(255, 186, 130, 0.62);
+      box-shadow: 0 8px 24px rgba(250, 100, 8, 0.30);
+    }
+    .dl-steps {
+      padding-left: 18px;
+      font-size: 13px;
+      color: #c5d7f0;
+      margin-bottom: 10px;
+    }
+    .dl-steps li { margin-bottom: 5px; }
+    .dl-note {
+      margin-top: auto;
+      padding: 9px 11px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(154, 196, 255, 0.12);
+      font-size: 12px;
+      color: #95b0d6;
+    }
+
+    /* Share Strip & Footer */
+    .share-box {
+      margin-top: 28px;
+      padding: 20px;
+      border-radius: 18px;
+      text-align: center;
+      background: rgba(12, 21, 40, 0.72);
+      border: 1px solid rgba(154, 196, 255, 0.16);
+    }
+    .share-box h3 { font-size: 16px; font-weight: 800; margin-bottom: 6px; }
+    .share-box p { font-size: 13px; color: #9db6da; margin-bottom: 14px; }
+    .share-actions {
+      display: flex;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .sbtn {
+      padding: 9px 17px;
+      border-radius: 999px;
+      border: 1px solid rgba(154, 196, 255, 0.30);
+      background: rgba(255, 255, 255, 0.06);
+      color: #e4f0ff;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .sbtn:hover {
+      background: rgba(79, 195, 255, 0.16);
+      border-color: rgba(114, 198, 255, 0.56);
+    }
+    footer {
+      border-top: 1px solid rgba(154, 196, 255, 0.12);
+      padding: 26px 20px calc(32px + env(safe-area-inset-bottom, 0px));
+      text-align: center;
+      font-size: 12px;
+      color: #7c95b8;
+    }
+
+    @media (max-width: 900px) {
+      .feat-grid { grid-template-columns: repeat(2, 1fr); }
+      .dl-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .nav-links .nav-hide-sm { display: none; }
+      .feat-grid, .ios-steps-row { grid-template-columns: 1fr; }
+      .hero { padding: 34px 0 24px; }
+      .cta { width: 100%; }
+    }
+  </style>
+</head>
+<body>
+  <header class="nav">
+    <div class="nav-inner">
+      <a class="nav-brand" href="#top">
+        <img src="assets/orbitlab-mark-dark.png" alt="OrbitLab" />
+        <span>OrbitLab</span>
+      </a>
+      <nav class="nav-links">
+        <a class="nav-hide-sm" href="#features">Features</a>
+        <a class="nav-hide-sm" href="#download">Download</a>
+        <a class="nav-launch" href="app.html?mode=standalone">✦ Launch 3D App</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="top" class="wrap">
+    <section class="hero">
+      <div id="device-badge" class="hero-badge">✦ Free &amp; Offline-Capable • Windows, Mac, Android &amp; iPhone</div>
+      <h1>Explore Our Solar System &amp; 9 Nearby Star Systems in 3D</h1>
+      <p class="hero-sub">69 modeled worlds, 26 real Space Missions (including 8 SpaceX missions), 2K NASA spacecraft textures, 3D Spacetime Gravity Wells, Habitable Zones &amp; an all-ages Scientific Atlas.</p>
+
+      <div class="hero-ctas">
+        <a class="cta cta-primary" id="hero-primary-cta" href="app.html?mode=standalone">
+          <span id="hero-primary-title">✦ Launch OrbitLab 3D Now</span>
+          <small id="hero-primary-sub">Instant in Browser • Zero Download Needed</small>
+        </a>
+        <a class="cta cta-secondary" id="hero-device-cta" href="#download">
+          <span id="hero-device-title">⬇ Download / Install App</span>
+          <small id="hero-device-sub">Android APK • iPhone • Windows • macOS</small>
+        </a>
+      </div>
+
+      <div class="hero-meta">
+        <span>✓ 100% Free &amp; Ad-Free</span>
+        <span>✓ 100% Offline Capable</span>
+        <span>✓ Dark &amp; Light Themes</span>
+        <span>✓ Desktop, Tablet &amp; Phone Ready</span>
+      </div>
+
+      <!-- Highlighted 3-Tap iPhone Install Guide (auto-opens on iPhone/iPad!) -->
+      <div id="ios-spotlight" class="ios-spotlight" aria-label="Install OrbitLab on iPhone or iPad">
+        <div class="ios-head">
+          <img src="assets/apple-touch-icon.png" alt="OrbitLab App Icon" />
+          <div>
+            <h2>Install OrbitLab on iPhone / iPad (3 Taps)</h2>
+            <p>Full-screen OLED app • 100% offline 2K planets • Free &amp; never expires</p>
+          </div>
+        </div>
+        <div class="ios-inapp-warn">
+          <strong>Quick Tip:</strong> You opened this inside an in-app browser. Tap the <strong>Safari compass icon</strong> (bottom-right) or <strong>••• → Open in Safari</strong> first, then follow the 3 steps below!
+        </div>
+        <div class="ios-steps-row">
+          <div class="ios-step-card">
+            <span class="ios-step-num">1</span>Tap Safari's <strong>Share</strong>
+            <span class="share-svg" aria-hidden="true"><svg width="14" height="16" viewBox="0 0 16 20" fill="none"><path d="M8 13V2M8 2L4 6M8 2L12 6" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/><path d="M3 9H2.5A1.5 1.5 0 001 10.5v6A1.5 1.5 0 002.5 18h11a1.5 1.5 0 001.5-1.5v-6A1.5 1.5 0 0013.5 9H13" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/></svg></span>
+            button below.
+          </div>
+          <div class="ios-step-card">
+            <span class="ios-step-num">2</span>Scroll down and tap <strong>Add to Home Screen</strong>.
+          </div>
+          <div class="ios-step-card">
+            <span class="ios-step-num">3</span>Tap <strong>Add</strong> — open <strong>OrbitLab</strong> from your Home Screen!
+          </div>
+        </div>
+      </div>
+
+      <!-- Real Live App Screenshot Switcher -->
+      <div class="showcase">
+        <div class="showcase-tabs" role="tablist" aria-label="Preview screenshots">
+          <button type="button" class="stab active" data-img="assets/site-solar.jpg">Solar System (Today)</button>
+          <button type="button" class="stab" data-img="assets/site-starmap.jpg">3D Local Star Map (10 Systems)</button>
+        </div>
+        <a class="showcase-frame" href="app.html?mode=standalone" title="Launch Interactive 3D OrbitLab">
+          <img id="showcase-img" src="assets/site-solar.jpg" alt="OrbitLab Interactive 3D Solar System" />
+          <span class="showcase-pill">✦ Click to Launch Interactive 3D →</span>
+        </a>
+      </div>
+    </section>
+
+    <!-- Features Section -->
+    <section id="features" class="section">
+      <div class="sec-head">
+        <div class="sec-kicker">Built For Curiosity &amp; Science</div>
+        <h2>Everything Inside OrbitLab v2.0</h2>
+        <p>Designed to be playful for all ages, accurate for astronomy fans, and smooth on phones, laptops, and desktops.</p>
+      </div>
+      <div class="feat-grid">
+        <article class="feat">
+          <div class="feat-ico">✦</div>
+          <h3>10 Real Star Systems (69 Worlds)</h3>
+          <p>Zoom out to a real Gaia DR3 3D Star Map spanning 40.7 light-years — fly into Alpha Centauri, Barnard's Star, Sirius A &amp; B, Tau Ceti, and TRAPPIST-1.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-ico">◉</div>
+          <h3>2K NASA Spacecraft Imagery</h3>
+          <p>Detailed surface maps, volumetric atmospheres, specular oceans, glowing city night lights, rings, and realistic multi-layered planet surfaces up close.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-ico">🚀</div>
+          <h3>26 Space Missions (+8 SpaceX)</h3>
+          <p>Track Voyager 1 &amp; 2, James Webb, Hubble, ISS, Juno, Perseverance, Artemis, Starship, Falcon 9, Crew Dragon &amp; Starlink with live trajectories.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-ico">◌</div>
+          <h3>Gravity Wells &amp; Habitable Zones</h3>
+          <p>Toggle interactive 3D spacetime gravity curvature maps, emerald Goldilocks Habitable Zone rings, and switch between Orrery and 1:1 True Scale.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-ico">◷</div>
+          <h3>Today's Sky &amp; Time Machine</h3>
+          <p>Starts with accurate J2000 planetary positions for Today, simulates 1 year per 20 seconds, and scrubs smoothly across 1950–2100 with live Earth population.</p>
+        </article>
+        <article class="feat">
+          <div class="feat-ico">📖</div>
+          <h3>All-Ages Scientific Atlas</h3>
+          <p>Switch between Explorer and Academic modes, inspect known vs. unknown composition, surface probes, side-by-side world comparisons, and Dark/Light themes.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- All-4-Platform Download & Easy Install Section -->
+    <section id="download" class="section">
+      <div class="sec-head">
+        <div class="sec-kicker">Install Anywhere In Seconds</div>
+        <h2>Download OrbitLab for Your Device</h2>
+        <p>Every version is 100% free, self-contained, and works offline — or launch instantly in your browser above.</p>
+      </div>
+
+      <div class="dl-grid">
+        <!-- Android -->
+        <article class="dl-card" id="card-android">
+          <div class="dl-top">
+            <div class="dl-title">🤖 Android</div>
+            <span class="dl-tag" id="tag-android">Standalone APK • 8.9 MB</span>
+          </div>
+          <p class="dl-desc">Native full-screen offline Android app (Android 8.0–15+, Pixel, Samsung, OnePlus &amp; tablets) with adaptive icon and Pixel Back-gesture support.</p>
+          <a class="dl-btn" href="OrbitLab-v2.0-Android.apk" download>⬇ Download OrbitLab for Android (.apk)</a>
+          <ol class="dl-steps">
+            <li>Tap <strong>Download OrbitLab for Android (.apk)</strong> above.</li>
+            <li>Open the file from your notification bar or <strong>Files</strong> app.</li>
+            <li>If prompted once, tap <strong>Settings → Allow from this source</strong>, then <strong>Install</strong>.</li>
+          </ol>
+          <div class="dl-note"><strong>100% Offline:</strong> All 30 planetary textures are bundled inside the APK — no internet needed after install!</div>
+        </article>
+
+        <!-- iPhone / iPad -->
+        <article class="dl-card" id="card-ios">
+          <div class="dl-top">
+            <div class="dl-title">📱 iPhone &amp; iPad</div>
+            <span class="dl-tag" id="tag-ios">3-Tap Offline App • Free</span>
+          </div>
+          <p class="dl-desc">Full-screen edge-to-edge OLED app with custom OrbitLab Home-Screen icon, zero Safari toolbar, all 30 2K textures cached offline, and zero 7-day expiry.</p>
+          <a class="dl-btn" href="app.html?mode=standalone&install=ios">✦ Launch &amp; Install on iPhone / iPad</a>
+          <ol class="dl-steps">
+            <li>Open this website in <strong>Safari</strong> on your iPhone or iPad.</li>
+            <li>Tap the <strong>Share</strong> icon (<code>↑</code>) at the bottom → <strong>Add to Home Screen</strong>.</li>
+            <li>Tap <strong>Add</strong>, then open <strong>OrbitLab</strong> right from your Home Screen!</li>
+          </ol>
+          <div class="dl-note"><strong>Why Safari?</strong> Apple blocks direct app-file downloads outside the App Store; Safari's Home-Screen App gives the same full-screen offline experience for free forever.</div>
+        </article>
+
+        <!-- Windows -->
+        <article class="dl-card" id="card-windows">
+          <div class="dl-top">
+            <div class="dl-title">🪟 Windows 10 / 11</div>
+            <span class="dl-tag" id="tag-windows">App + Wallpaper Engine • 6.3 MB</span>
+          </div>
+          <p class="dl-desc">Standalone desktop app launcher plus complete Wallpaper Engine interactive desktop wallpaper package.</p>
+          <a class="dl-btn" href="OrbitLab-Windows.zip" download>⬇ Download OrbitLab for Windows (.zip)</a>
+          <ol class="dl-steps">
+            <li>Download &amp; right-click <code>OrbitLab-Windows.zip</code> → <strong>Extract All</strong>.</li>
+            <li>Open the extracted folder and double-click <strong>Launch OrbitLab.vbs</strong>.</li>
+            <li><em>For Wallpaper Engine:</em> open <code>index.html</code> / <code>project.json</code> in Wallpaper Editor.</li>
+          </ol>
+          <div class="dl-note"><strong>Zero-warning alternative:</strong> Click <em>Launch 3D App</em> in Edge/Chrome and tap the address-bar <strong>Install OrbitLab</strong> icon! (For ZIP runs, click <em>More info → Run anyway</em> if SmartScreen asks once.)</div>
+        </article>
+
+        <!-- macOS -->
+        <article class="dl-card" id="card-mac">
+          <div class="dl-top">
+            <div class="dl-title">🍎 macOS</div>
+            <span class="dl-tag" id="tag-mac">Apple Silicon &amp; Intel • 6.7 MB</span>
+          </div>
+          <p class="dl-desc">Native macOS <code>OrbitLab.app</code> bundle with Retina icon, trackpad pinch-to-zoom, and two-finger zoom-out.</p>
+          <a class="dl-btn" href="OrbitLab-macOS.zip" download>⬇ Download OrbitLab for macOS (.zip)</a>
+          <ol class="dl-steps">
+            <li>Download &amp; double-click <code>OrbitLab-macOS.zip</code> to extract cleanly.</li>
+            <li>First launch: double-click <strong>First-Time Mac Setup.command</strong> once to clear Gatekeeper.</li>
+            <li>Open <strong>OrbitLab.app</strong> anytime (or drag it into your <em>Applications</em> folder!).</li>
+          </ol>
+          <div class="dl-note"><strong>Zero-warning alternative:</strong> Open <em>Launch 3D App</em> in macOS Safari and click <strong>File → Add to Dock</strong> for an instant offline Mac app!</div>
+        </article>
+      </div>
+
+      <div class="share-box">
+        <h3>Share OrbitLab With Friends, Family &amp; Classrooms</h3>
+        <p>One link works on every phone and computer — Android, iPhone, Windows, and Mac.</p>
+        <div class="share-actions">
+          <button type="button" class="sbtn" id="share-link-btn">↗ Share Website Link</button>
+          <button type="button" class="sbtn" id="copy-link-btn">⧉ Copy Link</button>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p><strong>OrbitLab v2.0</strong> — Interactive 3D Universe &amp; Scientific Atlas. Powered by NASA/JPL J2000 Ephemeris, ESA Gaia DR3, NASA Exoplanet Archive, JWST, Cassini &amp; Solar System Scope imagery.</p>
+  </footer>
+
+  <script>
+    (function () {
+      var ua = navigator.userAgent || '';
+      var isIos = /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+      var isAndroid = /Android/i.test(ua);
+      var isMac = !isIos && /Macintosh|Mac OS X/i.test(ua);
+      var isWin = /Windows/i.test(ua);
+      var previewIos = window.location.search.indexOf('preview=ios') !== -1;
+
+      var badge = document.getElementById('device-badge');
+      var devCta = document.getElementById('hero-device-cta');
+      var devTitle = document.getElementById('hero-device-title');
+      var devSub = document.getElementById('hero-device-sub');
+
+      function markRecommended(cardId, tagId) {
+        var card = document.getElementById(cardId);
+        var tag = document.getElementById(tagId);
+        if (card) card.classList.add('recommended');
+        if (tag && tag.textContent.indexOf('Recommended') === -1) {
+          tag.textContent = '★ Recommended • ' + tag.textContent;
+        }
+      }
+
+      if (isIos || previewIos) {
+        document.body.classList.add('platform-ios');
+        if (/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|Line|MicroMessenger|Twitter|Snapchat/i.test(ua)) {
+          document.body.classList.add('ios-inapp');
+        }
+        if (badge) badge.textContent = '✓ iPhone / iPad Detected — 3-Tap Full-Screen Offline Install Ready';
+        if (devCta) devCta.href = 'app.html?mode=standalone&install=ios';
+        if (devTitle) devTitle.textContent = '📱 Install on iPhone (3 Taps)';
+        if (devSub) devSub.textContent = 'Full-Screen App • 100% Offline • Free Forever';
+        markRecommended('card-ios', 'tag-ios');
+      } else if (isAndroid) {
+        document.body.classList.add('platform-android');
+        if (badge) badge.textContent = '✓ Android Detected — Standalone Offline APK Ready (8.9 MB)';
+        if (devCta) {
+          devCta.href = 'OrbitLab-v2.0-Android.apk';
+          devCta.setAttribute('download', '');
+        }
+        if (devTitle) devTitle.textContent = '⬇ Download for Android (.apk)';
+        if (devSub) devSub.textContent = 'Standalone Offline App • v2.0.0 (8.9 MB)';
+        markRecommended('card-android', 'tag-android');
+      } else if (isMac) {
+        if (badge) badge.textContent = '✓ macOS Detected — Launch Live or Download OrbitLab.app (6.7 MB)';
+        if (devCta) {
+          devCta.href = 'OrbitLab-macOS.zip';
+          devCta.setAttribute('download', '');
+        }
+        if (devTitle) devTitle.textContent = '⬇ Download for macOS (.zip)';
+        if (devSub) devSub.textContent = 'Apple Silicon & Intel • OrbitLab.app (6.7 MB)';
+        markRecommended('card-mac', 'tag-mac');
+      } else if (isWin) {
+        if (badge) badge.textContent = '✓ Windows Detected — Launch Live or Download Desktop + Wallpaper Engine (6.3 MB)';
+        if (devCta) {
+          devCta.href = 'OrbitLab-Windows.zip';
+          devCta.setAttribute('download', '');
+        }
+        if (devTitle) devTitle.textContent = '⬇ Download for Windows (.zip)';
+        if (devSub) devSub.textContent = 'Desktop App + Wallpaper Engine (6.3 MB)';
+        markRecommended('card-windows', 'tag-windows');
+      }
+
+      // Screenshot preview switcher
+      var showImg = document.getElementById('showcase-img');
+      var tabs = document.querySelectorAll('.stab');
+      tabs.forEach(function (tab) {
+        tab.addEventListener('click', function () {
+          tabs.forEach(function (t) { t.classList.remove('active'); });
+          tab.classList.add('active');
+          if (showImg && tab.dataset.img) showImg.src = tab.dataset.img;
+        });
+      });
+
+      // Pre-warm offline Service Worker immediately so all 30 2K textures cache in the background!
+      if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+        navigator.serviceWorker.register('sw.js').catch(function () {});
+      }
+
+      var shareBtn = document.getElementById('share-link-btn');
+      var copyBtn = document.getElementById('copy-link-btn');
+      var shareUrl = window.location.href.split('#')[0].split('?')[0];
+
+      if (shareBtn) {
+        shareBtn.addEventListener('click', function () {
+          if (navigator.share) {
+            navigator.share({
+              title: 'OrbitLab — Interactive 3D Solar System & Star Map',
+              text: 'Explore 10 real star systems & 69 worlds in 3D on Android, iPhone, Windows & Mac!',
+              url: shareUrl
+            }).catch(function () {});
+          } else if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareUrl).then(function () {
+              shareBtn.textContent = '✓ Link Copied — Ready to Paste!';
+              setTimeout(function () { shareBtn.textContent = '↗ Share Website Link'; }, 2600);
+            }).catch(function () {});
+          }
+        });
+      }
+
+      if (copyBtn) {
+        copyBtn.addEventListener('click', function () {
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(shareUrl).then(function () {
+              copyBtn.textContent = '✓ Copied!';
+              setTimeout(function () { copyBtn.textContent = '⧉ Copy Link'; }, 2200);
+            }).catch(function () {});
+          }
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
